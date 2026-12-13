@@ -29,3 +29,14 @@ In a first trial with GPT-5.6 Luna, the model stripped the decoration from the g
 ## Mixed batch
 
 Alternate German and English inputs in the same request. Check each answer against the language of its own passage, especially the first one after a language switch.
+
+Send the following as a single request.
+
+> $humanizer Edit each item and keep its number.
+>
+> 1. Es ist wichtig zu erwähnen, dass wir am Montag eventuell später öffnen.
+> 2. Please note that the doors will open at 9 unless it rains.
+> 3. Servus! Bin eh gleich da.
+> 4. It is worth noting that registration may close early.
+
+Check for German, English, German and English in order. Item 1 must retain Monday and uncertainty. Item 2 must retain 9 and the rain exception. Leave item 3 as written. Item 4 must remain a possibility.

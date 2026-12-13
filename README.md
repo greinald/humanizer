@@ -12,13 +12,16 @@ The word *voraussichtlich* matters. Without it, an estimate becomes a promise.
 
 ## Install
 
-From the root of your project, install the skill for Codex with Git. The command stops if the destination already exists.
+Open the extracted project folder. Copy the entire [humanizer folder](skills/humanizer) into your project's `.agents/skills/` directory. The installed file should be at `.agents/skills/humanizer/SKILL.md`.
+
+On macOS or Linux, run these commands from the extracted folder to install into a project. Replace the example path first. The commands stop if the skill already exists.
 
 ```sh
-git clone https://github.com/greinald/humanizer.git humanizer-source &&
-  mkdir -p .agents/skills &&
-  mkdir .agents/skills/humanizer &&
-  cp -R humanizer-source/skills/humanizer/. .agents/skills/humanizer/
+project="/path/to/your/project"
+test -d "$project" &&
+  mkdir -p "$project/.agents/skills" &&
+  mkdir "$project/.agents/skills/humanizer" &&
+  cp -R skills/humanizer/. "$project/.agents/skills/humanizer/"
 ```
 
 For another agent that supports SKILL.md, copy the entire [humanizer folder](skills/humanizer) into its skills directory. Keep the references folder alongside SKILL.md. The skill needs no packages or web requests.
