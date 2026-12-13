@@ -25,3 +25,7 @@ Send these messages in sequence.
 - “Keep the required label WARNUNG. Text: WARNUNG: Der Boden ist nass.” Keep the warning and the wet floor.
 
 In a first trial with GPT-5.6 Luna, the model stripped the decoration from the gate notice but left “Important update”. It interpreted the label as part of the announcement style. The skill now distinguishes empty headings from required labels.
+
+## Mixed batch
+
+Alternate German and English inputs in the same request. Check each answer against the language of its own passage, especially the first one after a language switch.
