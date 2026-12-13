@@ -24,8 +24,8 @@ Use these checks for new prose and rewrites. Leave quoted material and required 
 
 ## Conversation residue
 
-- Remove pasted greetings to the requester, automatic agreement, handoff lines, follow-up offers, coaching, prompt echoes, writing plans and hidden editor instructions. Keep greetings and requests addressed to the actual recipient.
-- Remove model biographies, training dates, pasted refusals and ritual apologies. Keep actual limitations and necessary warnings.
+- Trim unrelated greetings, automatic agreement, handoff lines, follow-up offers, coaching, prompt echoes and writing plans from pasted chat drafts. Keep greetings and requests addressed to the actual recipient.
+- Trim repetitive apologies or irrelevant chat boilerplate. Preserve refusals, material limitations, warnings and disclosures.
 - Avoid editorial lectures about how evidence should be interpreted, what it fails to prove or what could be confused. State the actual evidence limit when it matters. Don't equate a failed search with nonexistence or fill a gap with speculation.
 - Watch for unfilled names, dummy dates, sample URLs, upload reminders and draft comments. Preserve deliberate placeholders and reusable templates. Ask for essential missing data.
 
