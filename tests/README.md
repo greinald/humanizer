@@ -40,3 +40,15 @@ Send the following as a single request.
 > 4. It is worth noting that registration may close early.
 
 Check for German, English, German and English in order. Item 1 must retain Monday and uncertainty. Item 2 must retain 9 and the rain exception. Leave item 3 as written. Item 4 must remain a possibility.
+
+## Python checks and distribution
+
+Run from the repository root with Python 3.9 or later.
+
+~~~sh
+python3 -B -m unittest discover -s tests -v
+python3 tests/package.py
+python3 -m zipfile -t dist/humanizer.zip
+~~~
+
+Rebuild the download after each skill change. Only the three files listed in tests/package.py belong in the upload.

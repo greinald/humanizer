@@ -33,9 +33,9 @@ def pictograph(c):
 
 
 def shaping(c):
-    return bool(c) and (ud.bidirectional(c) in ("AL", "R") or
+    return bool(c) and c not in BIDI and (ud.bidirectional(c) in ("AL", "R") or
                         0x0900 <= ord(c) <= 0x109F or
-                        0x1700 <= ord(c) <= 0x1CFF or
+                        0x1700 <= ord(c) <= 0x1CFF and ud.category(c) != "Cf" or
                         0xA800 <= ord(c) <= 0xABFF or
                         0x11000 <= ord(c) <= 0x11FFF)
 
@@ -52,6 +52,8 @@ def replacement(c, left, right, strict, rtl):
     if c in BREAKS:
         return "\n"
     category = ud.category(c)
+    if 0xFDD0 <= n <= 0xFDEF or n & 0xFFFF in (0xFFFE, 0xFFFF):
+        return ""
     if category == "Zs":
         return " "
     if c in BLANKS:
@@ -88,7 +90,7 @@ def replacement(c, left, right, strict, rtl):
     return None
 
 
-def clean(text, strict=False, plain=False):
+def clean(text, strict=False, plain=False, watermark=None):
     """Return edited text and counts by action and code point."""
     counts = Counter()
 
@@ -97,7 +99,7 @@ def clean(text, strict=False, plain=False):
 
     def segment(s, protected=False):
         result = []
-        rtl = any(ud.bidirectional(ch) in ("AL", "R") for ch in s)
+        rtl = any(ch.isalpha() and ud.bidirectional(ch) in ("AL", "R") for ch in s)
         embeddings = []
         flag_end = 0
         for i, c in enumerate(s):
@@ -132,7 +134,19 @@ def clean(text, strict=False, plain=False):
             chunks.extend((segment(text[start:match.start()]), segment(match[0], True)))
             start = match.end()
     chunks.append(segment(text[start:]))
-    return "".join(chunks), dict(sorted(counts.items()))
+    result = "".join(chunks)
+    if watermark:
+        # Match complete, exact lines only. Never infer a watermark from phrasing.
+        if not plain:
+            raise ValueError("line removal requires plain text")
+        lines = []
+        for line in result.splitlines(keepends=True):
+            if line.rstrip("\r\n") == watermark:
+                counts["remove exact watermark line"] += 1
+            else:
+                lines.append(line)
+        result = "".join(lines)
+    return result, dict(sorted(counts.items()))
 
 
 def main():
@@ -143,15 +157,20 @@ def main():
     mode.add_argument("-o", "--output", type=Path, help="create a new file exclusively")
     parser.add_argument("--strict", action="store_true", help="also strip meaningful formatting")
     parser.add_argument("--plain", action="store_true", help="process code, links and templates too")
+    parser.add_argument("--watermark-line", help="remove this exact standalone line in --plain mode")
     parser.add_argument("--report", action="store_true", help="JSON counts on stderr")
     args = parser.parse_args()
+    if args.watermark_line is not None and (not args.plain or not args.watermark_line.strip()
+            or len(args.watermark_line.splitlines(True)) != 1
+            or args.watermark_line.endswith(("\r", "\n"))):
+        parser.error("--watermark-line needs one nonempty line and --plain")
     try:
         raw = args.input.read_bytes() if args.input else sys.stdin.buffer.read()
         text = raw.decode("utf-8")
         if raw.startswith((b"PK\x03\x04", b"%PDF-")) or (len(raw) >= 8 and
                 (raw[::2].count(0) >= len(raw)/3 or raw[1::2].count(0) >= len(raw)/3)):
             parser.error("expected UTF-8 prose, check for binary or UTF-16 input")
-        output, counts = clean(text, strict=args.strict, plain=args.plain)
+        output, counts = clean(text, strict=args.strict, plain=args.plain, watermark=args.watermark_line)
         if args.report or args.check:
             print(json.dumps({"changed": output != text, "counts": counts},
                              sort_keys=True), file=sys.stderr)
